@@ -19,9 +19,20 @@ with sync_playwright() as pw:
                 raise
             time.sleep(1)
     context = browser.contexts[0]
-    page = context.pages[0]
+    for _ in range(60):
+        matches = [p for p in context.pages if p.url.startswith("http://127.0.0.1:")]
+        if matches:
+            break
+        time.sleep(0.5)
+    assert matches, [p.url for p in context.pages]
+    page = matches[0]
     page.set_default_timeout(60000)
-    expect(page.get_by_role("heading", name="d-Band Studio", exact=True)).to_be_visible(timeout=60000)
+    try:
+        expect(page.locator("h1").filter(has_text="d-Band Studio")).to_be_visible(timeout=60000)
+    except AssertionError:
+        print(page.url, page.locator("body").inner_text()[:4000], flush=True)
+        page.screenshot(path=str(out / "startup-error.png"))
+        raise
     assert page.url.startswith("http://127.0.0.1:")
     for mode, label in [("dos", "Single DOS / PDOS"), ("spin", "Spin-resolved up/down files"), ("cohp", "pCOHP / -ICOHP")]:
         page.get_by_text(label, exact=True).click()
