@@ -1,0 +1,9 @@
+Package: d-band-studio
+Version: 1.0.0
+Section: science
+Priority: optional
+Architecture: amd64
+Maintainer: qleapai
+Depends: libc6, xdg-utils
+Description: Local DOS, spin-projected DOS and bond population analysis
+

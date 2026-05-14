@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=d-Band Studio
+Comment=Analyze electronic density of states and bond populations
+Exec=/opt/d-band-studio/runtime/bin/python3 /opt/d-band-studio/desktop.py
+Icon=applications-science
+Terminal=false
+Categories=Science;Physics;

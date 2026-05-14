@@ -1,0 +1,3 @@
+#!/bin/sh
+base="$(dirname "$0")/../Resources"
+exec "$base/runtime/bin/python3" "$base/desktop.py"

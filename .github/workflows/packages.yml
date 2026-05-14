@@ -1,0 +1,48 @@
+name: Test and package
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2022, ubuntu-22.04, macos-14]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - name: Build clean runtime
+        shell: bash
+        run: |
+          uv python install 3.11
+          uv venv --python "$(uv python find --managed-python 3.11)" --seed
+          uv pip install -r requirements.txt pytest
+          uv run --no-project --python .venv python -m pytest -q
+          uv run --no-project --python .venv python packaging/stage.py
+      - if: runner.os == 'Windows'
+        shell: pwsh
+        run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging/windows.iss'
+      - if: runner.os != 'Windows'
+        run: bash packaging/unix.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: d-band-studio-${{ runner.os }}
+          path: dist/*
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: package
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: gh release create "$GITHUB_REF_NAME" dist/* --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}
