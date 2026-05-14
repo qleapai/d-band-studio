@@ -11,6 +11,6 @@ if [[ "$(uname)" == Darwin ]]; then
     launchctl setenv BROWSER "$BROWSER"
     open "/Applications/d-Band Studio.app"
 else
-    gtk-launch d-band-studio
+    gio launch /usr/share/applications/d-band-studio.desktop
 fi
 python qa/check_gui.py
