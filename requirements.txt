@@ -1,4 +1,6 @@
 streamlit==1.58.0
+# Streamlit 1.58 subclasses the pre-1.0 Starlette gzip responder.
+starlette==0.52.1
 numpy==2.4.4
 pandas==3.0.1
 matplotlib==3.10.8
