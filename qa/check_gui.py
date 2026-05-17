@@ -19,6 +19,13 @@ with sync_playwright() as pw:
                 raise
             time.sleep(1)
     context = browser.contexts[0]
+    # This Chromium instance was opened by the desktop launcher, not Playwright.
+    # Explicitly allow native downloads in its existing default browser context.
+    downloads = (out / "browser-downloads").resolve()
+    downloads.mkdir()
+    cdp = browser.new_browser_cdp_session()
+    cdp.send("Browser.setDownloadBehavior", {"behavior": "allow",
+             "downloadPath": str(downloads), "eventsEnabled": True})
     for _ in range(60):
         matches = [p for p in context.pages if p.url.startswith("http://127.0.0.1:")]
         if matches:
@@ -58,7 +65,13 @@ with sync_playwright() as pw:
             with page.expect_download() as dl:
                 page.get_by_text(re.compile("^" + pattern)).first.click()
             path = out / f"{mode}.{fmt}"
-            dl.value.save_as(str(path))
+            saved = downloads / Path(dl.value.suggested_filename).name
+            for _ in range(300):
+                if saved.is_file():
+                    break
+                time.sleep(0.1)
+            assert saved.is_file(), (dl.value.url, dl.value.failure(), list(downloads.iterdir()))
+            saved.replace(path)
             if fmt == "csv":
                 rows = list(csv.reader(path.read_text().splitlines()))
                 assert len(rows) == 6 and float(rows[1][0]) == -2, rows
