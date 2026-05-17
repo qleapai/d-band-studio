@@ -42,6 +42,8 @@ with sync_playwright() as pw:
         raise
     assert page.url.startswith("http://127.0.0.1:")
     for mode, label in [("dos", "Single DOS / PDOS"), ("spin", "Spin-resolved up/down files"), ("cohp", "pCOHP / -ICOHP")]:
+        if mode != "dos":
+            page.reload()
         page.get_by_text(label, exact=True).click()
         inputs = page.locator('input[type=file]')
         def upload(idx, name, values):
@@ -75,6 +77,8 @@ with sync_playwright() as pw:
             if fmt == "csv":
                 rows = list(csv.reader(path.read_text().splitlines()))
                 assert len(rows) == 6 and float(rows[1][0]) == -2, rows
+                if mode == "cohp":
+                    assert [float(row[1]) for row in rows[1:]] == [1, 1, 1, -1, -2]
             elif fmt == "svg":
                 assert ElementTree.parse(path).findall(".//{http://www.w3.org/2000/svg}path")
             elif fmt == "pdf":

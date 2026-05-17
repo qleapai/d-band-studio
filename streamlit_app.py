@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from functools import partial
 import json
 import os
 import signal
@@ -75,6 +76,7 @@ def read_folder_files(folder: str, limit: int) -> dict[str, pd.DataFrame]:
 
 
 st.title("d-Band Studio")
+download_button = partial(st.download_button, on_click="ignore")
 
 with st.sidebar:
     if os.environ.get("DBAND_DESKTOP") == "1" and st.button("Quit d-Band Studio"):
@@ -276,11 +278,11 @@ if analysis_mode == "Spin-resolved up/down files":
         label = sanitize_label(material or "spin_resolved_dos")
         transparent = background == "Transparent"
         facecolor = "none" if transparent else "white"
-        st.download_button("Download spin-resolved plotted data CSV", spin_curve.to_csv(index=False), f"{label}_spin_resolved_data.csv", "text/csv")
-        st.download_button("Download spin d-band centers CSV", spin_frame.to_csv(index=False), f"{label}_spin_dband_centers.csv", "text/csv")
-        st.download_button(f"Download PNG ({export_dpi} DPI)", figure_bytes(fig, "png", export_dpi, transparent, facecolor), f"{label}_spin_resolved_plot.png", "image/png")
-        st.download_button("Download PDF", figure_bytes(fig, "pdf", export_dpi, transparent, facecolor), f"{label}_spin_resolved_plot.pdf", "application/pdf")
-        st.download_button("Download SVG", figure_bytes(fig, "svg", export_dpi, transparent, facecolor), f"{label}_spin_resolved_plot.svg", "image/svg+xml")
+        download_button("Download spin-resolved plotted data CSV", spin_curve.to_csv(index=False), f"{label}_spin_resolved_data.csv", "text/csv")
+        download_button("Download spin d-band centers CSV", spin_frame.to_csv(index=False), f"{label}_spin_dband_centers.csv", "text/csv")
+        download_button(f"Download PNG ({export_dpi} DPI)", figure_bytes(fig, "png", export_dpi, transparent, facecolor), f"{label}_spin_resolved_plot.png", "image/png")
+        download_button("Download PDF", figure_bytes(fig, "pdf", export_dpi, transparent, facecolor), f"{label}_spin_resolved_plot.pdf", "application/pdf")
+        download_button("Download SVG", figure_bytes(fig, "svg", export_dpi, transparent, facecolor), f"{label}_spin_resolved_plot.svg", "image/svg+xml")
     plt.close(fig)
     st.stop()
 
@@ -472,11 +474,11 @@ if analysis_mode == "pCOHP / -ICOHP":
         label = sanitize_label(material or "pcohp_minus_icohp")
         transparent = background == "Transparent"
         facecolor = "none" if transparent else "white"
-        st.download_button("Download -pCOHP plotted data CSV", cohp_curve[["Energy_eV", "-pCOHP"]].to_csv(index=False), f"{label}_minus_pcohp_data.csv", "text/csv")
-        st.download_button("Download -ICOHP results CSV", icohp_frame.to_csv(index=False), f"{label}_minus_icohp_results.csv", "text/csv")
-        st.download_button(f"Download PNG ({export_dpi} DPI)", figure_bytes(fig, "png", export_dpi, transparent, facecolor), f"{label}_minus_pcohp_plot.png", "image/png")
-        st.download_button("Download PDF", figure_bytes(fig, "pdf", export_dpi, transparent, facecolor), f"{label}_minus_pcohp_plot.pdf", "application/pdf")
-        st.download_button("Download SVG", figure_bytes(fig, "svg", export_dpi, transparent, facecolor), f"{label}_minus_pcohp_plot.svg", "image/svg+xml")
+        download_button("Download -pCOHP plotted data CSV", cohp_curve[["Energy_eV", "-pCOHP"]].to_csv(index=False), f"{label}_minus_pcohp_data.csv", "text/csv")
+        download_button("Download -ICOHP results CSV", icohp_frame.to_csv(index=False), f"{label}_minus_icohp_results.csv", "text/csv")
+        download_button(f"Download PNG ({export_dpi} DPI)", figure_bytes(fig, "png", export_dpi, transparent, facecolor), f"{label}_minus_pcohp_plot.png", "image/png")
+        download_button("Download PDF", figure_bytes(fig, "pdf", export_dpi, transparent, facecolor), f"{label}_minus_pcohp_plot.pdf", "application/pdf")
+        download_button("Download SVG", figure_bytes(fig, "svg", export_dpi, transparent, facecolor), f"{label}_minus_pcohp_plot.svg", "image/svg+xml")
     plt.close(fig)
     st.stop()
 
@@ -835,35 +837,35 @@ with tabs[2]:
 
     prepared = st.session_state.get("prepared_export")
     if prepared and prepared.get("signature") == export_signature:
-        st.download_button("Download plotted data CSV", prepared["origin_csv"], f"{label}_plotted_data.csv", "text/csv")
-        st.download_button("Download Origin-ready DAT", prepared["origin_dat"], f"{label}_origin_ready.dat", "text/plain")
-        st.download_button(
+        download_button("Download plotted data CSV", prepared["origin_csv"], f"{label}_plotted_data.csv", "text/csv")
+        download_button("Download Origin-ready DAT", prepared["origin_dat"], f"{label}_origin_ready.dat", "text/plain")
+        download_button(
             "Download Origin plot-replica CSV",
             prepared["origin_plot"],
             f"{label}_origin_ready_plot_replica.csv",
             "text/csv",
         )
-        st.download_button(
+        download_button(
             "Download plot settings JSON",
             prepared["settings_json"],
             f"{label}_plot_settings.json",
             "application/json",
         )
-        st.download_button(
+        download_button(
             f"Download PNG ({export_dpi} DPI)",
             prepared["png"],
             f"{label}_publication_plot.png",
             "image/png",
         )
-        st.download_button(
+        download_button(
             f"Download TIFF ({export_dpi} DPI)",
             prepared["tiff"],
             f"{label}_publication_plot.tiff",
             "image/tiff",
         )
-        st.download_button("Download PDF", prepared["pdf"], f"{label}_publication_plot.pdf", "application/pdf")
-        st.download_button("Download SVG", prepared["svg"], f"{label}_publication_plot.svg", "image/svg+xml")
-        st.download_button(
+        download_button("Download PDF", prepared["pdf"], f"{label}_publication_plot.pdf", "application/pdf")
+        download_button("Download SVG", prepared["svg"], f"{label}_publication_plot.svg", "image/svg+xml")
+        download_button(
             "Download complete results ZIP",
             prepared["bundle"],
             f"{label}_dband_results.zip",
